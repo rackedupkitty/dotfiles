@@ -2,6 +2,12 @@
 
 STATE_FILE="/tmp/monitor_toggle_state"
 
+# Check if the active window is currently fullscreen so we can restore it safely
+is_fs=$(hyprctl activewindow -j | jq -r '.fullscreen // 0')
+if [ "$is_fs" -gt 0 ]; then
+    hyprctl dispatch fullscreen 0
+fi
+
 # If the state file doesn't exist (e.g. on reboot), check for VIRTUAL-1 to figure out where we are
 if [ ! -f "$STATE_FILE" ]; then
     if hyprctl monitors -j | grep -q "VIRTUAL-1"; then
@@ -91,4 +97,10 @@ elif [ "$STATE" = "DP3_ONLY" ]; then
     # Restore original workspace
     hyprctl dispatch workspace "$current_ws"
 
+fi
+
+# If the window was fullscreen before toggling, re-apply fullscreen cleanly to the new surface
+if [ "$is_fs" -gt 0 ]; then
+    sleep 0.2
+    hyprctl dispatch fullscreen "$is_fs"
 fi
