@@ -2,6 +2,7 @@
 /*
 
 # 2. But DO NOT ignore these specific folders/files (The Whitelist)
+!/uwsm/
 !/.gitignore
 !/.local
 !/hypr/
@@ -19,7 +20,7 @@
 !/gtk-4.0/
 !/.zshrc
 !/fastfetch/
-
+!/mpv/
 # 3. (Optional) If an allowed folder has a cache folder inside it, block that specific cache
 # Example: If nvim has a state folder inside it you don't want
 # /nvim/.netrwhist
