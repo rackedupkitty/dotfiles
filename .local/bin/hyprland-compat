@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Old libs apply to the Hyprland process only; children get a clean environment.
+exec /lib64/ld-linux-x86-64.so.2 --library-path /home/kitty/.local/opt/hyprland-compat/lib /usr/bin/Hyprland "$@"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # 1. STRIP STEAM'S INJECTIONS
-# This stops Steam from forcing its overlay into Electron, 
+# This stops Steam from forcing its overlay into Electron,
 # which is what creates the infinite loop on the second launch.
 unset LD_PRELOAD
 unset LD_LIBRARY_PATH

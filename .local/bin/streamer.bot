@@ -1,0 +1,3 @@
+#!/bin/bash
+cd /home/kitty/.local/lib/streamer.bot
+DISABLE_MANGOHUD=1 WINEPREFIX=/home/kitty/.local/lib/streamer.bot/pfx wine Streamer.bot.exe >/dev/null 2>&1
