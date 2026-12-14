@@ -44,7 +44,7 @@ function in {
     for pkg in "${inPkg[@]}"; do
         if pacman -Si "${pkg}" &>/dev/null ; then
             arch+=("${pkg}")
-        else
+        else 
             aur+=("${pkg}")
         fi
     done
@@ -83,6 +83,7 @@ alias .5='cd ../../../../..'
 alias fastanime="ani-cli"
 # alias fastanime="viu-media --icons --preview full --selector fzf anilist"
 alias vpn='sudo xvpn ui'
+alias tpm='sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7+9+12 --tpm2-with-pin=yes /dev/nvme0n1p3'
 
 # Always mkdir a path (this doesn't inhibit functionality to make a single dir)
 alias mkdir='mkdir -p'
@@ -176,7 +177,7 @@ function todo() {
         else
             echo "No changes to commit."
         fi
-
+ 
         # Switch back to the original directory
         cd "$original_dir"
 	todo
