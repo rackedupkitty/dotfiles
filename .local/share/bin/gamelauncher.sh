@@ -121,7 +121,7 @@ EOF
         echo "$launchid" | cat - "${HistoryFile}.tmp" > "$HistoryFile"
         
         if [ "$launchtype" = "steam" ]; then
-            steam -silent -applaunch "$launchid" &
+            steam -silent "steam://rungameid/$launchid" &
         else
             steam -silent "steam://rungameid/$launchid" &
         fi
