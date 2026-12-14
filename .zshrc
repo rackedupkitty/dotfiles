@@ -212,3 +212,8 @@ function songs() {
 
 export PATH=/opt/cuda/bin:$PATH
 export PATH="$HOME/.local/bin:$PATH"
+
+# keep history in RAM only, nothing written to disk
+HISTFILE=/dev/null
+HISTSIZE=1000
+SAVEHIST=0
