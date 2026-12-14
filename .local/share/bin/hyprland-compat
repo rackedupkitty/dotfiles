@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-export LD_LIBRARY_PATH="/home/kitty/.local/opt/hyprland-compat/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-exec /usr/bin/Hyprland "$@"
