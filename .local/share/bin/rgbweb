@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+import json, os, re, subprocess, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from openrgb import OpenRGBClient
+from openrgb.utils import RGBColor
+
+SAVE = os.path.realpath(__file__)
+LOCAL = {"ram": "Kingston Fury DDR5 DRAM", "board": "ASUS ROG STRIX Z790-F GAMING WIFI"}
+NAMES = {"ram": "RAM", "board": "Motherboard", "cooler": "Cooler"}
+saved = {"ram": "18005c", "board": "8c00ff", "cooler": "9900d1"}
+viewers, last_seen = 0, None
+lock = threading.Lock()
+
+def apply(part, color):
+    if part in LOCAL:
+        subprocess.run(["openrgb", "--noautoconnect", "-d", LOCAL[part], "-m", "static", "-c", color], check=True)
+    else:
+        client = OpenRGBClient("127.0.0.1", 6743)
+        if not client.devices:
+            raise RuntimeError("cooler not found")
+        for d in client.devices:
+            d.set_color(RGBColor.fromHEX("#" + color))
+        time.sleep(0.5)
+        client.disconnect()
+
+def page():
+    rows = "".join(f'<p>{n} <input type=color id={p} value="#{saved.get(p, "8000ff")}"></p>' for p, n in NAMES.items())
+    return ("<h3>RGB</h3>" + rows + """<script>
+new EventSource("/alive");
+for (const i of document.querySelectorAll("input"))
+  i.onchange = () => fetch("/" + i.id + "/" + i.value.slice(1), {method: "POST"});
+</script>""").encode()
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def do_GET(self):
+        global viewers, last_seen
+        alive = self.path == "/alive"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream" if alive else "text/html")
+        self.end_headers()
+        if not alive:
+            self.wfile.write(page())
+            return
+        viewers += 1
+        try:
+            while True:
+                self.wfile.write(b": ping\n\n")
+                time.sleep(1)
+        except OSError:
+            viewers -= 1
+            last_seen = time.time()
+
+    def do_POST(self):
+        m = re.fullmatch(r"/(ram|board|cooler)/([0-9a-fA-F]{6})", self.path)
+        if m:
+            with lock:
+                part, color = m.groups()
+                apply(part, color)
+                saved[part] = color
+                src = open(SAVE).read()
+                line = "saved = " + json.dumps(saved)
+                src = re.sub("(?m)^saved = .*$", line, src, count=1)
+                open(SAVE, "w").write(src)
+        self.send_response(204)
+        self.end_headers()
+
+def restore():
+    for part, color in saved.items():
+        for attempt in range(10):
+            try:
+                apply(part, color)
+                break
+            except Exception as e:
+                print(part, e)
+                time.sleep(3)
+
+def watch():
+    while True:
+        time.sleep(1)
+        if viewers == 0 and last_seen and time.time() - last_seen > 3:
+            os._exit(0)
+
+if "--restore" in sys.argv:
+    restore()
+else:
+    server = ThreadingHTTPServer(("127.0.0.1", 8080), H)
+    threading.Thread(target=watch, daemon=True).start()
+    subprocess.Popen(["xdg-open", "http://127.0.0.1:8080"])
+    server.serve_forever()
